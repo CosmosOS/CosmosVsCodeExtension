@@ -7,14 +7,14 @@ VS Code extension for [Cosmos gen3](https://github.com/valentinbreiz/nativeaot-p
 - New kernel project in C# or Visual Basic, from the `cosmos-kernel-csharp` and `cosmos-kernel-vb` templates
 - Build the kernel and run it in QEMU
 - Debug with GDB (needs the C/C++ extension, `ms-vscode.cpptools`)
-- Check and install the toolchain (.NET 10 SDK, Cosmos CLI, QEMU, GDB)
+- Check and install the toolchain (.NET SDK, Cosmos CLI, QEMU, GDB)
 - Edit project properties
 - Live kernel diagnostics: threads, GC and memory
 - Clean build outputs
 
 ## Requirements
 
-- [.NET SDK 10.0](https://dotnet.microsoft.com/download)+
+- [.NET SDK](https://dotnet.microsoft.com/download) 10 or 11: a kernel targets net10.0 or net11.0, chosen in the project properties
 - [Cosmos.Tools](https://www.nuget.org/packages/Cosmos.Tools) CLI, QEMU, and GDB (`gdb-multiarch` for ARM64)
 
 Missing tools can be installed from the extension.

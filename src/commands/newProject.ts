@@ -5,6 +5,7 @@ import { isCosmosToolsInstalled } from '../utils/cosmos';
 import { execWithPath } from '../utils/execution';
 import { getDefaultQemuConfig, updateCosmosProjectContext } from '../utils/project';
 import { getBuildChannel } from '../utils/output';
+import { acceptsFramework, TARGET_FRAMEWORKS } from '../utils/targetFrameworks';
 import { ProjectTreeProvider } from '../providers/projectTree';
 import { ToolsTreeProvider } from '../providers/toolsTree';
 
@@ -106,6 +107,26 @@ export async function newProjectCommand(context: vscode.ExtensionContext, projec
         return;
     }
 
+    // Ask for the .NET version, when the installed templates take one: those
+    // from before .NET 11 support create net10.0 kernels and take no option.
+    let framework: string | undefined;
+    if (templateAcceptsFramework(template)) {
+        const choice = await vscode.window.showQuickPick(
+            [...TARGET_FRAMEWORKS].reverse().map(f => ({
+                label: f.label,
+                description: f.value === 'net11.0' ? `${f.value}, needs the .NET 11 SDK` : f.value,
+                value: f.value
+            })),
+            {
+                placeHolder: 'Select the .NET version the kernel targets',
+                title: '.NET Version'
+            }
+        );
+
+        if (!choice) return;
+        framework = choice.value;
+    }
+
     // Ask for target architecture
     const arch = await vscode.window.showQuickPick(
         [
@@ -161,6 +182,9 @@ export async function newProjectCommand(context: vscode.ExtensionContext, projec
     buildChannel.show();
     buildChannel.appendLine(`Creating Cosmos kernel project: ${projectName}`);
     buildChannel.appendLine(`Language: ${language.label}`);
+    if (framework) {
+        buildChannel.appendLine(`.NET: ${framework}`);
+    }
     buildChannel.appendLine(`Architecture: ${arch.label}`);
     buildChannel.appendLine(`Location: ${projectPath}`);
     buildChannel.appendLine('');
@@ -173,7 +197,8 @@ export async function newProjectCommand(context: vscode.ExtensionContext, projec
 
         // Run dotnet new (use -o . when creating in current dir to avoid subdirectory)
         const outputFlag = createInCurrentDir ? '-o .' : '';
-        const cmd = `dotnet new ${template} -n ${projectName} ${outputFlag} --force`;
+        const frameworkFlag = framework ? `--framework ${framework}` : '';
+        const cmd = `dotnet new ${template} -n ${projectName} ${outputFlag} ${frameworkFlag} --force`;
         buildChannel.appendLine(`> ${cmd}`);
 
         const result = execWithPath(cmd, {
@@ -243,5 +268,14 @@ export async function newProjectCommand(context: vscode.ExtensionContext, projec
         if (error.stdout) buildChannel.appendLine(error.stdout);
         if (error.stderr) buildChannel.appendLine(error.stderr);
         vscode.window.showErrorMessage(`Failed to create project: ${error.message}`);
+    }
+}
+
+/** Whether the installed template takes --framework (see acceptsFramework). */
+function templateAcceptsFramework(template: string): boolean {
+    try {
+        return acceptsFramework(execWithPath(`dotnet new ${template} --help`, { encoding: 'utf8', timeout: 60000 }));
+    } catch {
+        return false;
     }
 }
