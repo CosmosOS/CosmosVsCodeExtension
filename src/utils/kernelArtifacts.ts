@@ -5,8 +5,10 @@ import * as path from 'path';
  * Resolves the kernel ELF on disk. Cosmos.Sdk routes outputs to a repo-level
  * artifacts directory (`<workspace>/artifacts/bin/<proj>/debug_linux-<arch>/`),
  * but a few older project layouts still drop the binary under
- * `<projectDir>/bin/Debug/net10.0/linux-<arch>/`. Try the modern path first,
- * fall back to the legacy one. Returns undefined when no ELF is found.
+ * `<projectDir>/bin/Debug/<tfm>/linux-<arch>/`, one folder per target
+ * framework built (net10.0, net11.0). Try the modern path first, then the
+ * legacy folders, the one written last first. Returns undefined when no ELF
+ * is found.
  */
 export function resolveKernelElf(
     workspaceFolder: string,
@@ -18,7 +20,7 @@ export function resolveKernelElf(
         // Modern: Cosmos.Sdk-routed artifacts directory.
         path.join(workspaceFolder, 'artifacts', 'bin', projectName, `debug_linux-${arch}`),
         // Legacy: plain dotnet output under the project.
-        path.join(projectDir, 'bin', 'Debug', 'net10.0', `linux-${arch}`)
+        ...legacyOutputDirs(projectDir, arch)
     ];
 
     for (const dir of candidates) {
@@ -41,4 +43,17 @@ export function resolveKernelElf(
     }
 
     return undefined;
+}
+
+/** `<projectDir>/bin/Debug/<tfm>/linux-<arch>/` for every target framework built, the one written last first. */
+function legacyOutputDirs(projectDir: string, arch: string): string[] {
+    const root = path.join(projectDir, 'bin', 'Debug');
+    try {
+        return fs.readdirSync(root)
+            .map(framework => path.join(root, framework, `linux-${arch}`))
+            .filter(dir => fs.existsSync(dir))
+            .sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs);
+    } catch {
+        return [];
+    }
 }

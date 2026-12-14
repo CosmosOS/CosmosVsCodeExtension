@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import * as path from 'path';
 import { getProjectInfo, parseProjectProperties, saveProjectProperties, saveQemuConfig, ProjectProperties } from '../utils/project';
 import { ProjectTreeProvider } from '../providers/projectTree';
+import { TARGET_FRAMEWORKS } from '../utils/targetFrameworks';
 
 export function showProjectProperties(context: vscode.ExtensionContext, projectTreeProvider: ProjectTreeProvider) {
     const projectInfo = getProjectInfo();
@@ -66,6 +67,20 @@ export function showProjectProperties(context: vscode.ExtensionContext, projectT
         undefined,
         context.subscriptions
     );
+}
+
+/**
+ * The options of the .NET version list, the project's own selected. A target framework
+ * outside the list is shown as it is, so saving the page leaves it unchanged.
+ */
+function frameworkOptions(current: string): string {
+    const choices = TARGET_FRAMEWORKS.some(f => f.value === current)
+        ? TARGET_FRAMEWORKS
+        : [...TARGET_FRAMEWORKS, { value: current, label: current }];
+    const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+    return choices
+        .map(f => `<option value="${escape(f.value)}" ${f.value === current ? 'selected' : ''}>${escape(f.label)}</option>`)
+        .join('\n                    ');
 }
 
 function getPropertiesWebviewContent(props: ProjectProperties, projectFile: string): string {
@@ -408,7 +423,7 @@ function getPropertiesWebviewContent(props: ProjectProperties, projectFile: stri
             <div class="field">
                 <label class="field-label">.NET Version</label>
                 <select id="targetFramework" class="field-input">
-                    <option value="net10.0" ${props.targetFramework === 'net10.0' ? 'selected' : ''}>.NET 10</option>
+                    ${frameworkOptions(props.targetFramework)}
                 </select>
             </div>
 
