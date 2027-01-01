@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import * as path from 'path';
 import * as fs from 'fs';
+import { readOptimizeDebug, writeOptimizeDebug } from './optimize';
 
 // A kernel is a C# or a Visual Basic project.
 const projectExtensions = ['.csproj', '.vbproj'];
@@ -125,6 +126,8 @@ export interface ProjectProperties {
     targetFramework: string;
     targetArch: string;
     kernelClass: string;
+    // CosmosOptimize, for Debug builds only: Release stays optimized.
+    optimizeDebug: boolean;
     enableInterrupts: boolean;
     enableTimer: boolean;
     enableGraphics: boolean;
@@ -343,6 +346,7 @@ export function parseProjectProperties(projectFile: string): ProjectProperties {
         targetFramework: getProperty('TargetFramework') || 'net10.0',
         targetArch,
         kernelClass: getProperty('CosmosKernelClass') || `${name}.Kernel`,
+        optimizeDebug: readOptimizeDebug(content),
         enableInterrupts: getProperty('CosmosEnableInterrupts') !== 'false',
         enableTimer: getProperty('CosmosEnableTimer') !== 'false',
         enableGraphics: getProperty('CosmosEnableGraphics') !== 'false',
@@ -408,6 +412,8 @@ export function saveProjectProperties(projectFile: string, props: ProjectPropert
     if (props.kernelClass) {
         setProperty('CosmosKernelClass', props.kernelClass);
     }
+
+    content = writeOptimizeDebug(content, props.optimizeDebug);
 
     if (props.gccFlags) {
         setProperty('GCCCompilerFlags', props.gccFlags);
