@@ -440,6 +440,17 @@ function getPropertiesWebviewContent(props: ProjectProperties, projectFile: stri
                 <input type="text" id="kernelClass" class="field-input" value="${props.kernelClass}">
                 <div class="field-hint">Fully qualified class name (e.g., MyKernel.Kernel)</div>
             </div>
+
+            <div class="toggle-field">
+                <div class="toggle-info">
+                    <div class="toggle-label">Optimize Debug Builds</div>
+                    <div class="toggle-hint">Turn off to break in and step into short methods, which the optimizer inlines. The kernel then runs several times slower. Release builds stay optimized. Cosmos versions without CosmosOptimize ignore it</div>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="optimizeDebug" ${props.optimizeDebug ? 'checked' : ''}>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
             </div>
         </div>
 
@@ -777,6 +788,7 @@ function getPropertiesWebviewContent(props: ProjectProperties, projectFile: stri
                 targetFramework: document.getElementById('targetFramework').value,
                 targetArch: document.getElementById('targetArch').value,
                 kernelClass: document.getElementById('kernelClass').value,
+                optimizeDebug: document.getElementById('optimizeDebug').checked,
                 enableInterrupts: document.getElementById('enableInterrupts').checked,
                 enableTimer: document.getElementById('enableTimer').checked,
                 enableGraphics: document.getElementById('enableGraphics').checked,
@@ -925,6 +937,7 @@ function getPropertiesWebviewContent(props: ProjectProperties, projectFile: stri
         document.getElementById('targetFramework').addEventListener('change', save);
         document.getElementById('targetArch').addEventListener('change', save);
         document.getElementById('kernelClass').addEventListener('input', onInputChange);
+        document.getElementById('optimizeDebug').addEventListener('change', save);
         document.getElementById('enableInterrupts').addEventListener('change', function() { updateFeatureVisibility(); save(); });
         document.getElementById('enableTimer').addEventListener('change', function() { updateFeatureVisibility(); save(); });
         document.getElementById('enableKeyboard').addEventListener('change', save);

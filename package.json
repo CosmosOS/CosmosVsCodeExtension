@@ -324,6 +324,7 @@
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
     "lint": "eslint src --ext ts",
+    "test": "npm run compile && node --test out/test/optimize.test.js",
     "package": "vsce package"
   },
   "dependencies": {
