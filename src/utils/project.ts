@@ -140,7 +140,8 @@ export interface ProjectProperties {
     enableStorage: boolean;
     enableFat: boolean;
     enableAudio: boolean;
-    gccFlags: string;
+    // CCCompilerFlags: replaces the SDK's default C flags; the target flags are always added.
+    cCompilerFlags: string;
     packages: { name: string; version: string }[];
     qemu: QemuConfig;
 }
@@ -359,7 +360,8 @@ export function parseProjectProperties(projectFile: string): ProjectProperties {
         enableStorage: getProperty('CosmosEnableStorage') !== 'false',
         enableFat: getProperty('CosmosEnableFat') !== 'false',
         enableAudio: getProperty('CosmosEnableAudio') !== 'false',
-        gccFlags: getProperty('GCCCompilerFlags') || '',
+        // The page used to write GCCCompilerFlags, a name Cosmos no longer reads.
+        cCompilerFlags: getProperty('CCCompilerFlags') || getProperty('GCCCompilerFlags'),
         packages,
         qemu: loadQemuConfig(projectDir, targetArch)
     };
@@ -415,11 +417,12 @@ export function saveProjectProperties(projectFile: string, props: ProjectPropert
 
     content = writeOptimizeDebug(content, props.optimizeDebug);
 
-    if (props.gccFlags) {
-        setProperty('GCCCompilerFlags', props.gccFlags);
+    if (props.cCompilerFlags) {
+        setProperty('CCCompilerFlags', props.cCompilerFlags);
     } else {
-        removeProperty('GCCCompilerFlags');
+        removeProperty('CCCompilerFlags');
     }
+    removeProperty('GCCCompilerFlags');
 
     if (props.enableInterrupts) {
         removeProperty('CosmosEnableInterrupts');
