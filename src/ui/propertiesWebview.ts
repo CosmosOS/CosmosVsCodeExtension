@@ -595,8 +595,9 @@ function getPropertiesWebviewContent(props: ProjectProperties, projectFile: stri
             <div class="section-title" onclick="toggleSection('section-advanced')"><span>Advanced</span><span class="chevron">▼</span></div>
             <div class="section-content">
             <div class="field">
-                <label class="field-label">GCC Compiler Flags</label>
-                <input type="text" id="gccFlags" class="field-input" value="${props.gccFlags}" placeholder="Uses SDK defaults if empty">
+                <label class="field-label">C Compiler Flags</label>
+                <input type="text" id="cCompilerFlags" class="field-input" value="${props.cCompilerFlags}" placeholder="Uses SDK defaults if empty">
+                <div class="field-hint">Flags for all the C code of the kernel, the Cosmos packages' included. They replace the defaults (-O2 -fno-stack-protector -nostdinc -fno-builtin). The architecture's target flags are always added</div>
             </div>
             </div>
         </div>
@@ -801,7 +802,7 @@ function getPropertiesWebviewContent(props: ProjectProperties, projectFile: stri
                 enableStorage: document.getElementById('enableStorage').checked,
                 enableFat: document.getElementById('enableFat').checked,
                 enableAudio: document.getElementById('enableAudio').checked,
-                gccFlags: document.getElementById('gccFlags').value
+                cCompilerFlags: document.getElementById('cCompilerFlags').value
             };
             vscode.postMessage({ command: 'save', properties });
             showSaveStatus('Saved');
@@ -950,7 +951,7 @@ function getPropertiesWebviewContent(props: ProjectProperties, projectFile: stri
         document.getElementById('enableFat').addEventListener('change', save);
         document.getElementById('enableAudio').addEventListener('change', save);
         document.getElementById('enableUART').addEventListener('change', save);
-        document.getElementById('gccFlags').addEventListener('input', onInputChange);
+        document.getElementById('cCompilerFlags').addEventListener('input', onInputChange);
 
         // Set initial visibility based on current project file state
         updateFeatureVisibility();
